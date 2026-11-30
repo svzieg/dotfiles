@@ -14,7 +14,10 @@ agent/npm/node_modules/
 agent/pi-pretty/
 agent/gentle-ai/
 agent/intercom/
-agent/skills/
+agent/skills/*
+# Hand-written skills are tracked; other entries under agent/skills are installed from
+# GitHub sources by the skills tool and stay ignored.
+!agent/skills/ralph/
 context-mode/
-skills/
+/skills/
 .pi-puppeteer/
