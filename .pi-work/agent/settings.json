@@ -13,7 +13,6 @@
     "npm:pi-effort",
     "npm:pi-herdr",
     "npm:pi-herdr-subagents",
-    "npm:pi-patty-bg-tasks@1.1.6",
     "npm:pi-powerline-footer",
     "npm:betterwright",
     "npm:@juicesharp/rpiv-ask-user-question",
@@ -22,7 +21,10 @@
     "npm:@aliou/pi-neuralwatt",
     "npm:@dietrichgebert/ponytail",
     "npm:pi-image-view",
-    "../../coding/pi-extensions/pi-idle-trim"
+    "../../coding/pi-extensions/pi-idle-trim",
+    "npm:@maxiaochao/pi-background-tasks",
+    "npm:@maxiaochao/pi-codex-edit",
+    "npm:@maxiaochao/pi-cache-export"
   ],
   "enabledModels": [
     "openai-codex/gpt-6.1-sol",
@@ -44,7 +46,7 @@
   "extensions": [
     "+builtin:mcp"
   ],
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.7.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-effort\",\"scope\":\"user\"}": "0.1.1",
@@ -52,8 +54,11 @@
     "{\"source\":\"npm:betterwright\",\"scope\":\"user\"}": "2.9.1",
     "{\"source\":\"npm:pi-ultra-compact\",\"scope\":\"user\"}": "1.3.0",
     "{\"source\":\"npm:pi-updater\",\"scope\":\"user\"}": "0.8.0",
-    "{\"source\":\"npm:@aliou/pi-neuralwatt\",\"scope\":\"user\"}": "0.20.0",
-    "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0"
+    "{\"source\":\"npm:@aliou/pi-neuralwatt\",\"scope\":\"user\"}": "0.22.0",
+    "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0",
+    "{\"source\":\"npm:@maxiaochao/pi-background-tasks\",\"scope\":\"user\"}": "0.5.2",
+    "{\"source\":\"npm:@maxiaochao/pi-codex-edit\",\"scope\":\"user\"}": "0.2.1",
+    "{\"source\":\"npm:@maxiaochao/pi-cache-export\",\"scope\":\"user\"}": "0.1.2"
   },
   "deviceId": "19b17f59-8d54-4b20-aa82-d64a84ad86fc",
   "powerline": {
@@ -103,9 +108,14 @@
       "format": "full"
     }
   },
-  "showCacheMissNotices": true,
   "enableInstallTelemetry": false,
   "defaultTools": [
     "+codemode"
-  ]
+  ],
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.7.0",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "high",
@@ -27,7 +27,6 @@
       "extensions": []
     },
     "npm:@narumitw/pi-usage",
-    "npm:pi-patty-bg-tasks@1.1.6",
     {
       "source": "npm:pi-ultra-compact",
       "extensions": [],
@@ -41,7 +40,10 @@
       "extensions": []
     },
     "/home/svzieg/.pi/agent/local-packages/pi-intercom/node_modules/pi-intercom",
-    "npm:@pi-lab/openai"
+    "npm:@pi-lab/openai",
+    "npm:@maxiaochao/pi-background-tasks",
+    "npm:@maxiaochao/pi-codex-edit",
+    "npm:@maxiaochao/pi-cache-export"
   ],
   "enabledModels": [
     "openai-codex/gpt-6-luna",
@@ -144,7 +146,6 @@
   ],
   "followUpMode": "one-at-a-time",
   "cacheWarming": "streaming",
-  "showCacheMissNotices": true,
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:@aliou/pi-neuralwatt\",\"scope\":\"user\"}": "0.20.0",
@@ -152,8 +153,11 @@
     "{\"source\":\"npm:pi-effort\",\"scope\":\"user\"}": "0.1.1",
     "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
     "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.69.3",
-    "{\"source\":\"npm:pi-updater\",\"scope\":\"user\"}": "0.7.0",
-    "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0"
+    "{\"source\":\"npm:pi-updater\",\"scope\":\"user\"}": "0.8.0",
+    "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0",
+    "{\"source\":\"npm:@maxiaochao/pi-background-tasks\",\"scope\":\"user\"}": "0.5.2",
+    "{\"source\":\"npm:@maxiaochao/pi-codex-edit\",\"scope\":\"user\"}": "0.2.1",
+    "{\"source\":\"npm:@maxiaochao/pi-cache-export\",\"scope\":\"user\"}": "0.1.2"
   },
   "deviceId": "5090d557-a38a-4227-a896-fe5411231cd5",
   "powerline": {
@@ -205,5 +209,11 @@
   },
   "defaultTools": [
     "+codemode"
-  ]
+  ],
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
 }
