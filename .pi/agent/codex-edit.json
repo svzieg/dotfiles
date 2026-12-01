@@ -1,0 +1,4 @@
+{
+  "enabled": false,
+  "models": ["gpt-6.*", "gpt-5.6-*"]
+}
