@@ -75,7 +75,7 @@ No commit without an explicit request. Ask before destructive git operations, pu
 
 ## Background tasks — shell jobs vs Herdr agents
 
-- Shell plugin: `@maxiaochao/pi-background-tasks` (`background_task`). Patty was removed (unreliable auto-background, hijacked typed input). Herdr remains the agent runtime; shell tasks are local processes, not subagents. Verify the live schema after reload instead of trusting this note.
+- Shell plugin: `@maxiaochao/pi-background-tasks` (`background_task`). Herdr remains the agent runtime; shell tasks are local processes, not subagents. Verify the live schema after reload instead of trusting this note.
 - Decide before the first call: `bash` blocks the turn and has no foreground timeout, and a `timeout` on `bash` kills the process group rather than backgrounding it. Anything that can exceed ~30 s belongs in `background_task({action:"start", command, description})` in that same turn — installs, builds/bundling, full test suites, repo-wide linters, migrations, large clones/fetches, `docker`/`kubectl` waits, `--watch` processes, dev servers, log tails. `bash` is for work expected to finish in seconds.
 - After a start: continue with independent work or end the turn. Completion reports itself (status, exit code, log path) at the next safe boundary. Never `sleep`, `tail -f`, or call `list` just to wait.
 - Read output only when needed: `background_task({action:"output", id})` for a bounded tail, or search the reported log path progressively. `cancel` stops a task; at most two run concurrently, and a third start fails instead of queueing.
