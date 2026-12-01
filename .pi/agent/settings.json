@@ -22,10 +22,6 @@
     "npm:pi-herdr-subagents",
     "npm:pi-herdr",
     "npm:@dietrichgebert/ponytail",
-    {
-      "source": "npm:pi-background-tasks",
-      "extensions": []
-    },
     "npm:@narumitw/pi-usage",
     {
       "source": "npm:pi-ultra-compact",
@@ -50,7 +46,14 @@
     "openai-codex/gpt-6-luna",
     "openai-codex/gpt-6-sol",
     "openai-codex/gpt-6.2-sol",
-    "openai-codex/gpt-6.2-astra"
+    "openai-codex/gpt-6.2-astra",
+    "openai-codex/gpt-6.1-terra",
+    "neuralwatt/glm-5.3-flash",
+    "neuralwatt/deepseek-v4.1-flash",
+    "neuralwatt/kimi-k3.1-pro",
+    "neuralwatt/glm-5.3-flex",
+    "neuralwatt/deepseek-v4.1-flash-flex",
+    "neuralwatt/kimi-k3.1-pro-flex"
   ],
   "hideThinkingBlock": false,
   "steeringMode": "one-at-a-time",
