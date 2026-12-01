@@ -1,0 +1,11 @@
+{
+  "name": "pi-agents-md-doctor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Audit AGENTS.md instruction files for stale tool/package references, cross-scope contradictions and bloat. Report first, edit on confirmation.",
+  "pi": {
+    "skills": ["./skills"],
+    "prompts": ["./prompts/*.md"]
+  }
+}
