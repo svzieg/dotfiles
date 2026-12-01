@@ -144,7 +144,7 @@
   "theme": "auto",
   "editorMode": "normal",
   "autoCompactEnabled": true,
-  "switchModelsOnFlag": true,
+  "switchModelsOnFlag": false,
   "autoContinueAtUsageLimit": false,
   "remoteControlAtStartup": false,
   "inputNeededNotifEnabled": true,
