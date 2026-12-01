@@ -35,7 +35,7 @@
       "source": "npm:agent-comms@8.15.18",
       "extensions": []
     },
-    "/home/svzieg/.pi/agent/local-packages/pi-intercom/node_modules/pi-intercom",
+    "npm:pi-intercom",
     "npm:@pi-lab/openai",
     "npm:@maxiaochao/pi-background-tasks",
     "npm:@maxiaochao/pi-codex-edit",
