@@ -53,7 +53,8 @@
     "neuralwatt/kimi-k3.1-pro",
     "neuralwatt/glm-5.3-flex",
     "neuralwatt/deepseek-v4.1-flash-flex",
-    "neuralwatt/kimi-k3.1-pro-flex"
+    "neuralwatt/kimi-k3.1-pro-flex",
+    "neuralwatt/glm-5.3"
   ],
   "hideThinkingBlock": false,
   "steeringMode": "one-at-a-time",
@@ -152,11 +153,11 @@
   "cacheWarming": "streaming",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:@aliou/pi-neuralwatt\",\"scope\":\"user\"}": "0.20.0",
+    "{\"source\":\"npm:@aliou/pi-neuralwatt\",\"scope\":\"user\"}": "0.22.0",
     "{\"source\":\"npm:betterwright\",\"scope\":\"user\"}": "2.9.1",
     "{\"source\":\"npm:pi-effort\",\"scope\":\"user\"}": "0.1.1",
     "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
-    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.69.3",
+    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.70.4",
     "{\"source\":\"npm:pi-updater\",\"scope\":\"user\"}": "0.8.0",
     "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"npm:@maxiaochao/pi-background-tasks\",\"scope\":\"user\"}": "0.5.2",
@@ -198,6 +199,12 @@
         "statusKey": "pi-effort-fast",
         "position": "left",
         "color": "muted"
+      },
+      {
+        "id": "shells",
+        "statusKey": "background-tasks",
+        "position": "left",
+        "color": "accent"
       }
     ],
     "model": {

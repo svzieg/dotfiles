@@ -97,6 +97,12 @@
         "statusKey": "pi-effort-fast",
         "position": "left",
         "color": "muted"
+      },
+      {
+        "id": "shells",
+        "statusKey": "background-tasks",
+        "position": "left",
+        "color": "accent"
       }
     ],
     "model": {
