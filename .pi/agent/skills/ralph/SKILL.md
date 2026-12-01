@@ -126,6 +126,11 @@ Allowed: <cheap read-only checks>. Forbidden: <destructive or data-resetting com
 - **No merge without a fresh independent review** of the exact head being merged.
 - **One writer per worktree.** A reviewer reading the worktree means no worker rotates
   branches under it; serialize, or use a separate worktree.
+- **Two tickets, two worktrees.** Starting a second ticket in the same checkout while the
+  first ticket's edits are still uncommitted silently mixes them: the second ticket's
+  branch switch strands the first's diff, and committing then stages the wrong files.
+  `git worktree add /tmp/wt<n> <branch>` per concurrent ticket; give reviewers git SHAs
+  and tell them to review commits, not the working tree.
 - **Foreign dirty files survive.** Stash/autostash around branch switching, restore them
   visibly, and never stage paths another session owns.
 - **No destructive commands** to make a check pass: no data reset/reseed targets, no
