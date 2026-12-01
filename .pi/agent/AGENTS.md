@@ -55,7 +55,7 @@ Report and domain text is not documentation: the generated report stays fact-bou
 
 Default to inline work. Delegate only when a bounded subtask offers clear benefit through independent parallelism, context isolation, specialized tools/expertise, or risk-justified fresh verification. File count, task length, unfamiliarity, and lifecycle stage alone do not require agents. Use the smallest useful number; no automatic agent-per-task or planner → implementer → tester → reviewer chain. Keep tightly coupled implementation and its tests together. Before dispatch, state benefit, scope, ownership, expected output/checks, delegation budget, and approved route. Parent owns synthesis and verification and may implement directly. One writer per worktree unless isolated worktrees approved. Follow repository lifecycle, not global SDD. Child prompts: English by default; preserve exact evidence/UI copy/names/commands, use user's language for pasted product text.
 
-Use Herdr `subagent` for delegation, including writing agents; choose installed roles and explicitly approved routes. Launch, then do independent work or yield until the completion notification; use supported interrupt/resume tools when needed. Patty owns shell jobs, not delegation: its `agent_bg` inherits the parent model and lacks role/tool-scope controls, so do not use it without separate approval. If optional delegation is unavailable, continue inline within existing authority; explicitly required independent roles remain gates. Never invent tools/arguments or silently swap routes. Implementation children may research/edit/test assigned scope directly; parent owns integration and independent review.
+Use Herdr `subagent` for delegation, including writing agents; choose installed roles and explicitly approved routes. Launch, then do independent work or yield until the completion notification; use supported interrupt/resume tools when needed. Shell jobs (`background_task`) are not delegation: they run a command, not an agent, and carry no role, model or tool scope — send work that needs an agent to Herdr instead. If optional delegation is unavailable, continue inline within existing authority; explicitly required independent roles remain gates. Never invent tools/arguments or silently swap routes. Implementation children may research/edit/test assigned scope directly; parent owns integration and independent review.
 
 **Always name the agent, and pin the route when it matters.** Model precedence is: `model` passed on the call → the agent's frontmatter `model` → **the session model**. A bare spawn names no agent, so it skips the middle level and silently inherits whatever the session runs on — which is not the route anyone agreed to. Therefore:
 
@@ -74,14 +74,20 @@ Installed Herdr `pi-herdr-subagents@0.3.0` does not retain role tool restriction
 
 No commit without an explicit request. Ask before destructive git operations, publishing, or irreversible changes. Preserve unrelated work and user decisions.
 
-## Background tasks — Patty shells, Herdr agents
+## Background tasks — shell jobs vs Herdr agents
 
-- Shell plugin: pinned `pi-patty-bg-tasks@1.1.6`; `pi-background-tasks` is disabled and retained for rollback. Herdr remains the agent runtime. Verify live schemas after reload; do not call removed `bg_run`/`bg_delegate`/Fusion tools.
-- Long shells: `bash` with `run_in_background:true` or `bash_bg`; ordinary `bash` auto-backgrounds after 120 seconds. Manual background: `Ctrl+Shift+B` or `/bg`; avoid 1.1.6's conflicting `Ctrl+B`. `/bg-list` opens the job manager.
-- Keep completion notifications enabled. Launch, do independent work or yield. Never sleep/poll/read session files to wait. At a real dependency boundary, use `jobs` attach to follow output; detaching leaves work running.
-- Use `jobs` list/output/search for requested inspection, failures, or concrete hang evidence; kill only when requested or no longer needed. Read bounded output, not whole logs. Consumed outcomes need no repeated acknowledgment.
-- After a command times out or auto-backgrounds, first check whether it is still running (`jobs` list/output/attach) before retrying or assuming failure. Never start a duplicate while the first is alive; a finished job's output is the evidence, not the timeout.
-- Registries remain process-local; parent jobs do not expose a Herdr child's shell jobs. Keep long-command waits in parent; children finish checks and report results inline. Do not assume reliable task/notification recovery across reload or restart; finish jobs before switching runtimes.
+- Shell plugin: `@maxiaochao/pi-background-tasks` (`background_task`). Patty was removed (unreliable auto-background, hijacked typed input). Herdr remains the agent runtime; shell tasks are local processes, not subagents. Verify the live schema after reload instead of trusting this note.
+- Decide before the first call: `bash` blocks the turn and has no foreground timeout, and a `timeout` on `bash` kills the process group rather than backgrounding it. Anything that can exceed ~30 s belongs in `background_task({action:"start", command, description})` in that same turn — installs, builds/bundling, full test suites, repo-wide linters, migrations, large clones/fetches, `docker`/`kubectl` waits, `--watch` processes, dev servers, log tails. `bash` is for work expected to finish in seconds.
+- After a start: continue with independent work or end the turn. Completion reports itself (status, exit code, log path) at the next safe boundary. Never `sleep`, `tail -f`, or call `list` just to wait.
+- Read output only when needed: `background_task({action:"output", id})` for a bounded tail, or search the reported log path progressively. `cancel` stops a task; at most two run concurrently, and a third start fails instead of queueing.
+- A timeout or slow command is not evidence of failure. Check the task/log before retrying, and never start a duplicate while the first is alive.
+- Tasks and logs are session-scoped: they do not survive `/reload` or exit, and a parent's tasks are invisible to a Herdr child. Keep long-command waits in the parent; children finish checks and report inline.
+- The user sees an `N shells` counter in the footer; Alt+J or clicking it opens status, runtime and the last output lines. Consumed outcomes need no repeated acknowledgment.
+
+## Cache diagnostics and extension caveats
+
+- `/cache_export [path] [--open]` writes an interactive HTML cache dashboard for the current session: cache miss, TTL expiry, rebuild, low-hit streaks, per-context-segment request numbers. Use it when the user asks about prompt-cache behaviour or cost, and do not invent cache conclusions without it. It needs a session that already has usage; in a fresh session it reports "no usage data".
+- `pi-codex-edit` is installed but disabled via `codex-edit.json` in the agent dir. On Pi 1.7.0 it strips `edit` for `gpt-6.*` models without activating `apply_patch` (async registration loses to `setActiveTools`), which would leave codex models only whole-file `write`. Re-enable only after checking the live tool list for a codex model.
 
 ## Settings repo
 

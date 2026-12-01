@@ -37,12 +37,47 @@ Company context. Overrides the personal `~/.pi/agent/AGENTS.md` routing notes.
     large. Only the printed answer reaches the conversation, and the full
     output is indexed for `ctx_search`. Inside a `codemode` script, call it as
     `tools.ctx_execute` when one step of a batch needs this.
-  - `bash`: processes, long or background jobs, and file mutation (git, edits,
-    `kubectl apply`/`annotate`). Keep its output small; for large output use
+  - `bash`: processes, quick commands, and file mutation (git, edits,
+    `kubectl apply`/`annotate`). Long work goes to `background_task` instead (see
+    below). Keep its output small; for large output use
     `ctx_execute` instead of piping to `/tmp` files and re-reading them.
   - A single small command: just run it with `bash`; no wrapper needed.
   - Reach for a python heredoc only for mechanical multi-file patches where
     every replacement is asserted (`count == 1`).
+
+### Long-running commands
+
+`bash` blocks the turn and has no foreground timeout, and a `timeout` on `bash`
+kills the process group instead of backgrounding it. Decide before the first
+call:
+
+- Anything that can exceed ~30 s starts in the background in that same turn with
+  `background_task({action:"start", command, description})`: installs, builds and
+  bundling, full test suites, repo-wide linters, migrations, large clones and
+  fetches, `docker`/`kubectl` waits, `--watch` processes, dev servers, log tails.
+  `bash` is for work expected to finish in seconds.
+- After a start, continue with independent work or end the turn; completion
+  reports itself (status, exit code, log path) at the next safe boundary. Never
+  `sleep`, `tail -f`, or call `list` just to wait.
+- Read output only when needed: `background_task({action:"output", id})` for a
+  bounded tail, or search the reported log path progressively. `cancel` stops a
+  task; at most two run at once and a third start fails rather than queueing.
+- A timeout or a slow command is not evidence of failure. Check the task or its
+  log before retrying, and never start a duplicate while the first is alive.
+- Tasks and logs are session-scoped: they do not survive `/reload` or exit.
+- The user watches them through the footer `N shells` counter and Alt+J. Consumed
+  outcomes need no repeated acknowledgment.
+
+### Extension caveats
+
+- `/cache_export [path] [--open]` writes an interactive HTML cache dashboard for the
+  current session (cache miss, TTL expiry, rebuild, low-hit streaks, per-segment
+  requests). Use it when the user asks about prompt-cache behaviour or cost; it is a
+  read-only artifact, so never invent cache conclusions without it.
+- `pi-codex-edit` is installed but disabled (`codex-edit.json` in the agent dir).
+  On Pi 1.7.0 it strips `edit` for `gpt-6.*` models without activating `apply_patch`,
+  leaving codex models only whole-file `write`. Do not re-enable it without checking
+  the live tool list for a codex model first.
 
 ## Delegation
 
