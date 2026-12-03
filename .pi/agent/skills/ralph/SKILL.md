@@ -132,10 +132,23 @@ Allowed: <cheap read-only checks>. Forbidden: <destructive or data-resetting com
   `git worktree add /tmp/wt<n> <branch>` per concurrent ticket; give reviewers git SHAs
   and tell them to review commits, not the working tree.
 - **Spawn inside the repo, isolate from inside.** A sub-agent launched with `cwd` pointing
-  at a fresh `/tmp` worktree may fail to start at all (only a tool-policy file is written,
-  no session). Launch it with the repo as cwd and have the child run
-  `git worktree add /tmp/<name>-$$ -b <branch> origin/main && cd` itself, then work there —
-  it reports the path so the parent can clean up. Same isolation, no trust problem.
+  at a `/tmp` path — whether the worktree already exists or not — may fail to start at all
+  (only a `tool-policy.json` is written, no session file). Launch it with the repo as cwd and
+  have the child `cd /tmp/wt<n>` as its first action, or run
+  `git worktree add /tmp/<name>-$$ -b <branch> origin/main && cd` itself; it reports the path
+  so the parent can clean up. Same isolation, no trust problem.
+- **A checkout a child is using is owned.** Once a child is working in the shared checkout,
+  the parent must not switch its branch, even briefly, to "get started" on the next ticket:
+  the switch strands the child's staged diff on the wrong branch and the child correctly
+  stops. Create the next ticket's worktree first, then leave the shared checkout alone.
+- **Merge watchers belong in a file, not an inline command.** Long one-liners handed to a
+  background task can be mangled (a broken `case` pattern just sits until timeout). Write
+  `/tmp/watch-mr.sh <iid> "<message>"` once — poll the MR's own pipeline, merge only on
+  `success`, exit non-zero on `failed`/`canceled` — and start that script per MR. Never
+  merge on assumption; a refused merge is the gate working.
+- **Don't close a pane to tidy up before its result lands.** Closing a Herdr pane makes the
+  harness report the child as failed with "pane disappeared before completion evidence" even
+  when its work is merged. Close panes after the result, or accept the noise knowingly.
 - **Foreign dirty files survive.** Stash/autostash around branch switching, restore them
   visibly, and never stage paths another session owns.
 - **No destructive commands** to make a check pass: no data reset/reseed targets, no
