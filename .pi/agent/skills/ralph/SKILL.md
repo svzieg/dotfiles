@@ -131,6 +131,11 @@ Allowed: <cheap read-only checks>. Forbidden: <destructive or data-resetting com
   branch switch strands the first's diff, and committing then stages the wrong files.
   `git worktree add /tmp/wt<n> <branch>` per concurrent ticket; give reviewers git SHAs
   and tell them to review commits, not the working tree.
+- **Spawn inside the repo, isolate from inside.** A sub-agent launched with `cwd` pointing
+  at a fresh `/tmp` worktree may fail to start at all (only a tool-policy file is written,
+  no session). Launch it with the repo as cwd and have the child run
+  `git worktree add /tmp/<name>-$$ -b <branch> origin/main && cd` itself, then work there —
+  it reports the path so the parent can clean up. Same isolation, no trust problem.
 - **Foreign dirty files survive.** Stash/autostash around branch switching, restore them
   visibly, and never stage paths another session owns.
 - **No destructive commands** to make a check pass: no data reset/reseed targets, no
