@@ -40,7 +40,8 @@
     "npm:@maxiaochao/pi-background-tasks",
     "npm:@maxiaochao/pi-codex-edit",
     "npm:@maxiaochao/pi-cache-export",
-    "../../coding/pi-extensions/pi-agents-md-doctor"
+    "../../coding/pi-extensions/pi-agents-md-doctor",
+    "../../coding/pi-extensions/pi-skills-autoupdate"
   ],
   "enabledModels": [
     "openai-codex/gpt-6-luna",

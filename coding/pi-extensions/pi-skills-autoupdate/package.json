@@ -1,0 +1,11 @@
+{
+  "name": "pi-skills-autoupdate",
+  "version": "0.1.0",
+  "description": "Run `npx skills update -g` (and re-sync the local devops-skills repo) at most once per interval on Pi session start.",
+  "license": "MIT",
+  "author": "u500132",
+  "keywords": ["pi-package", "pi-extension", "skills"],
+  "files": ["index.ts", "README.md"],
+  "pi": { "extensions": ["./index.ts"] },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.86.0" }
+}
