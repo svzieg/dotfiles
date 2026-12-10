@@ -11,7 +11,6 @@
     "npm:pi-web-access",
     "npm:pi-fff",
     "npm:pi-effort",
-    "npm:pi-herdr",
     "npm:pi-herdr-subagents",
     "npm:pi-intercom",
     "npm:pi-powerline-footer",
@@ -27,7 +26,9 @@
     "npm:@maxiaochao/pi-codex-edit",
     "npm:@maxiaochao/pi-cache-export",
     "../../coding/pi-extensions/pi-agents-md-doctor",
-    "../../coding/pi-extensions/pi-skills-autoupdate"
+    "../../coding/pi-extensions/pi-skills-autoupdate",
+    "npm:@nicknisi/pi-session-name",
+    "../../coding/pi-extensions/pi-herdr-bg-state"
   ],
   "enabledModels": [
     "openai-codex/gpt-6.1-sol",
@@ -49,7 +50,7 @@
   "extensions": [
     "+builtin:mcp"
   ],
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.9.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-effort\",\"scope\":\"user\"}": "0.1.1",
@@ -61,7 +62,8 @@
     "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"npm:@maxiaochao/pi-background-tasks\",\"scope\":\"user\"}": "0.5.2",
     "{\"source\":\"npm:@maxiaochao/pi-codex-edit\",\"scope\":\"user\"}": "0.2.1",
-    "{\"source\":\"npm:@maxiaochao/pi-cache-export\",\"scope\":\"user\"}": "0.1.2"
+    "{\"source\":\"npm:@maxiaochao/pi-cache-export\",\"scope\":\"user\"}": "0.1.2",
+    "{\"source\":\"npm:@nicknisi/pi-session-name\",\"scope\":\"user\"}": "0.5.0"
   },
   "deviceId": "19b17f59-8d54-4b20-aa82-d64a84ad86fc",
   "powerline": {
