@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.10.0",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "high",
@@ -155,12 +155,12 @@
   "cacheWarming": "streaming",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:@aliou/pi-neuralwatt\",\"scope\":\"user\"}": "0.22.0",
+    "{\"source\":\"npm:@aliou/pi-neuralwatt\",\"scope\":\"user\"}": "0.22.2",
     "{\"source\":\"npm:betterwright\",\"scope\":\"user\"}": "2.9.1",
     "{\"source\":\"npm:pi-effort\",\"scope\":\"user\"}": "0.1.1",
     "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
-    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.70.4",
-    "{\"source\":\"npm:pi-updater\",\"scope\":\"user\"}": "0.8.0",
+    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.3",
+    "{\"source\":\"npm:pi-updater\",\"scope\":\"user\"}": "0.9.0",
     "{\"source\":\"npm:pi-image-view\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"npm:@maxiaochao/pi-background-tasks\",\"scope\":\"user\"}": "0.5.2",
     "{\"source\":\"npm:@maxiaochao/pi-codex-edit\",\"scope\":\"user\"}": "0.2.1",
@@ -171,14 +171,13 @@
     "separator": "dot",
     "secondaryOverflow": "wrap",
     "hiddenExtensionStatusKeys": [
-      "usage",
-      "codex-weekly",
       "neuralwatt-usage",
       "pi-effort-thinking"
     ],
     "layout": {
       "left": [
         "model",
+        "usage",
         "thinking",
         "custom:ponytail",
         "custom:fast-mode",
