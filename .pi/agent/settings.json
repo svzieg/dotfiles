@@ -177,7 +177,7 @@
     "layout": {
       "left": [
         "model",
-        "usage",
+        "custom:quota",
         "thinking",
         "custom:ponytail",
         "custom:fast-mode",
@@ -190,6 +190,13 @@
       "secondary": []
     },
     "customItems": [
+      {
+        "id": "quota",
+        "statusKey": "usage",
+        "position": "left",
+        "color": "muted",
+        "excludeFromExtensionStatuses": true
+      },
       {
         "id": "ponytail",
         "statusKey": "ponytail",
