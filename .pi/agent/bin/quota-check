@@ -36,7 +36,10 @@ const thresholds = {
   "codex-5h": Number(arg("--min-codex-5h", 20)),
   "codex-weekly": Number(arg("--min-codex-weekly", 15)),
   "neuralwatt-subscription": Number(arg("--min-neuralwatt-sub", 10)),
-  "neuralwatt-daily-free": Number(arg("--min-neuralwatt-free", 5)),
+  // The daily free pool may be drained completely — after it is empty the normal
+  // subscription is used. Only the subscription is the pool to preserve, so the
+  // default free-pool threshold is 0 (override with --min-neuralwatt-free).
+  "neuralwatt-daily-free": Number(arg("--min-neuralwatt-free", 0)),
 };
 
 const authFile = () => join(process.env.PI_AGENT_DIR || join(homedir(), ".pi", "agent"), "auth.json");

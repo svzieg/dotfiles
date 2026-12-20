@@ -24,7 +24,7 @@ Exit codes: `0` ok / `1` below threshold or probe error (fail closed) / normal e
 | Provider | Pools shown | Source |
 |---|---|---|
 | `codex` | **5h window**, **weekly window** (remaining %, reset) | `pi auth print-bearer-token --provider openai-codex` → `GET https://chatgpt.com/backend-api/wham/usage` |
-| `neuralwatt` | **subscription** energy kWh pool, **daily free pool** (remaining %, reset) | `NEURALWATT_API_KEY` or `auth.json` → `GET https://api.neuralwatt.com/v1/quota` |
+| `neuralwatt` | **subscription** energy kWh pool (the one to preserve), **daily free pool** (informational; drained before the subscription is used) | `NEURALWATT_API_KEY` or `auth.json` → `GET https://api.neuralwatt.com/v1/quota` |
 
 Credentials stay in process memory and go into request headers only. The output contains percentages, kWh, reset times and plan names — never tokens, keys, emails, or account ids. Do not add debug output that changes this.
 
@@ -35,7 +35,9 @@ Credentials stay in process memory and go into request headers only. The output 
 | `codex-5h` | 20 % |
 | `codex-weekly` | 15 % |
 | `neuralwatt-subscription` | 10 % |
-| `neuralwatt-daily-free` | 5 % |
+| `neuralwatt-daily-free` | 0 % (displayed only) |
+
+The **daily free pool may be consumed completely**: once it is empty, Neuralwatt draws from the normal subscription. That subscription is the pool to preserve; the free pool is informational and does not gate by default (override with `--min-neuralwatt-free`).
 
 Override with `--min-codex-5h`, `--min-codex-weekly`, `--min-neuralwatt-sub`, `--min-neuralwatt-free` (all in percent remaining). A missing provider credential or HTTP error counts as below threshold in `--gate` (fail closed).
 
