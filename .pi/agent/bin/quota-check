@@ -1,0 +1,199 @@
+#!/usr/bin/env node
+// quota-check — read remaining quota for model providers before dispatching work.
+//
+// Never prints credentials: tokens/keys are read into memory and sent in request
+// headers only. Output is limited to percentages, kWh, and reset times.
+//
+// Usage:
+//   quota-check                 human table for every provider
+//   quota-check --json          machine-readable {provider: {...}}
+//   quota-check --gate          exit 1 when any provider is below its threshold
+//   quota-check --provider codex --gate
+//   quota-check --min-codex-5h 25 --min-codex-weekly 20
+//
+// Adding a provider: add an entry to PROVIDERS with a probe() returning
+// { pools: [{id, usedPct, remainingPct, resetInSeconds|resetAt}], ... } and
+// optional thresholds. Nothing else needs to change.
+
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+const argv = process.argv.slice(2);
+const has = (f) => argv.includes(f);
+const arg = (f, d) => {
+  const i = argv.indexOf(f);
+  return i >= 0 && argv[i + 1] ? argv[i + 1] : d;
+};
+const JSON_OUT = has("--json");
+const GATE = has("--gate");
+const ONLY = arg("--provider", "");
+
+// Default thresholds: keep headroom so interactive ChatGPT / API work is not
+// starved by background agents. Override with --min-<pool>-remaining below.
+const thresholds = {
+  "codex-5h": Number(arg("--min-codex-5h", 20)),
+  "codex-weekly": Number(arg("--min-codex-weekly", 15)),
+  "neuralwatt-subscription": Number(arg("--min-neuralwatt-sub", 10)),
+  "neuralwatt-daily-free": Number(arg("--min-neuralwatt-free", 5)),
+};
+
+const authFile = () => join(process.env.PI_AGENT_DIR || join(homedir(), ".pi", "agent"), "auth.json");
+
+function readAuthProviders() {
+  try {
+    return JSON.parse(readFileSync(authFile(), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function pct(remaining, total) {
+  if (!total) return null;
+  return Math.round((remaining / total) * 1000) / 10;
+}
+
+const codex = {
+  label: "Codex (ChatGPT plan)",
+  async probe() {
+    // pi auth refreshes expired OAuth tokens; token stays in this process.
+    const token = execFileSync("pi", ["auth", "print-bearer-token", "--provider", "openai-codex"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    if (!token) throw new Error("no openai-codex token (pi auth login openai-codex)");
+    const res = await fetch("https://chatgpt.com/backend-api/wham/usage", {
+      headers: { Authorization: `Bearer ${token}`, "User-Agent": "pi-usage" },
+    });
+    if (!res.ok) throw new Error(`usage HTTP ${res.status}`);
+    const data = await res.json();
+    const rl = data.rate_limit || {};
+    const pools = [];
+    const win = (id, label, w) => {
+      if (!w) return;
+      const used = Number(w.used_percent ?? 0);
+      pools.push({
+        id,
+        label,
+        usedPct: used,
+        remainingPct: Math.max(0, Math.round((100 - used) * 10) / 10),
+        resetInSeconds: w.reset_after_seconds ?? null,
+        resetAt: w.reset_at ?? null,
+      });
+    };
+    win("codex-5h", "5h window", rl.primary_window);
+    win("codex-weekly", "weekly window", rl.secondary_window);
+    return { plan: data.plan_type || null, pools };
+  },
+};
+
+const neuralwatt = {
+  label: "Neuralwatt",
+  async probe() {
+    const auth = readAuthProviders();
+    const key = process.env.NEURALWATT_API_KEY || auth?.neuralwatt?.key;
+    if (!key) throw new Error("no neuralwatt key (NEURALWATT_API_KEY or pi auth)");
+    const res = await fetch("https://api.neuralwatt.com/v1/quota", {
+      headers: { Authorization: `Bearer ${key}`, Referer: "https://pi.dev" },
+    });
+    if (!res.ok) throw new Error(`quota HTTP ${res.status}`);
+    const d = await res.json();
+    const pools = [];
+    if (d.subscription) {
+      const s = d.subscription;
+      pools.push({
+        id: "neuralwatt-subscription",
+        label: `subscription ${s.plan || ""} energy`.trim(),
+        usedPct: pct(s.kwh_used, s.kwh_included),
+        remainingPct: pct(s.kwh_remaining, s.kwh_included),
+        detail: `${s.kwh_remaining ?? "?"}/${s.kwh_included ?? "?"} kWh`,
+        resetAt: s.kwh_reset_date || null,
+        status: s.status || null,
+      });
+    }
+    if (d.daily_free_energy) {
+      const f = d.daily_free_energy;
+      pools.push({
+        id: "neuralwatt-daily-free",
+        label: "daily free pool",
+        usedPct: pct(f.kwh_used, f.kwh_included),
+        remainingPct: pct(f.kwh_remaining, f.kwh_included),
+        detail: `${f.kwh_remaining ?? "?"}/${f.kwh_included ?? "?"} kWh`,
+        resetAt: f.reset_at || null,
+      });
+    }
+    return { plan: d.subscription?.plan || null, pools };
+  },
+};
+
+const PROVIDERS = { codex, neuralwatt };
+const selected = ONLY ? [ONLY] : Object.keys(PROVIDERS);
+
+const results = {};
+let anyBelow = false;
+
+for (const name of selected) {
+  const p = PROVIDERS[name];
+  if (!p) {
+    results[name] = { error: `unknown provider (have: ${Object.keys(PROVIDERS).join(", ")})` };
+    anyBelow = true;
+    continue;
+  }
+  try {
+    const r = await p.probe();
+    for (const pool of r.pools) {
+      const min = thresholds[pool.id];
+      if (min !== undefined && pool.remainingPct !== null) {
+        pool.threshold = min;
+        pool.below = pool.remainingPct < min;
+        if (pool.below) anyBelow = true;
+      }
+    }
+    results[name] = { label: p.label, ...r };
+  } catch (err) {
+    results[name] = { label: p.label, error: err?.message || String(err) };
+    anyBelow = true; // fail closed in --gate
+  }
+}
+
+if (JSON_OUT) {
+  console.log(JSON.stringify(results, null, 2));
+} else {
+  const fmtReset = (s) => {
+    if (s == null) return "";
+    const m = Math.floor(s / 60);
+    const h = Math.floor(m / 60);
+    return h > 0 ? `${h}h${m % 60}m` : `${m}m`;
+  };
+  for (const [name, r] of Object.entries(results)) {
+    console.log(`\n${r.label || name}`);
+    if (r.error) {
+      console.log(`  ERROR: ${r.error}`);
+      continue;
+    }
+    if (r.plan) console.log(`  plan: ${r.plan}`);
+    for (const pool of r.pools) {
+      const flags = [];
+      if (pool.threshold !== undefined) flags.push(`min ${pool.threshold}%`);
+      if (pool.below) flags.push("BELOW THRESHOLD");
+      if (pool.usedPct !== null && pool.usedPct !== undefined) {
+        console.log(
+          `  ${pool.label.padEnd(28)} remaining ${String(pool.remainingPct).padStart(5)}% (used ${String(pool.usedPct).padStart(5)}%)` +
+            `${pool.detail ? " " + pool.detail : ""}` +
+            `${pool.resetInSeconds ? " reset in " + fmtReset(pool.resetInSeconds) : ""}${pool.resetAt ? " reset " + pool.resetAt : ""}` +
+            `${flags.length ? "  [" + flags.join(", ") + "]" : ""}`,
+        );
+      }
+    }
+  }
+  console.log();
+}
+
+if (GATE) {
+  if (anyBelow) {
+    if (!JSON_OUT) console.error("quota gate: NOT SAFE to dispatch (see BELOW THRESHOLD / ERROR above)");
+    process.exit(1);
+  }
+  if (!JSON_OUT) console.error("quota gate: OK");
+}

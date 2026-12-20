@@ -24,6 +24,11 @@ the context cost flat).
   guess.
 - Model routes are verified against the live catalog before dispatch; a catalog entry is
   not access.
+- **Quota gate before every dispatch** (see the `quota-check` skill): run
+  `~/.pi/agent/bin/quota-check --gate --provider <codex|neuralwatt>` first. If it exits
+  non-zero, do **not** dispatch on that route — report the remaining percentage and
+  reset time to the user and wait, do not silently switch routes. This protects the
+  user's interactive ChatGPT usage from being eaten by background workers.
 
 ## The loop
 
