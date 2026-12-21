@@ -35,7 +35,9 @@ const ONLY = arg("--provider", "");
 const thresholds = {
   "codex-5h": Number(arg("--min-codex-5h", 20)),
   "codex-weekly": Number(arg("--min-codex-weekly", 15)),
-  "neuralwatt-subscription": Number(arg("--min-neuralwatt-sub", 10)),
+  // The subscription period ends on the 26th and the remaining energy is
+  // expendable (Owner, 2026-12-21): no gate by default — it is still shown.
+  "neuralwatt-subscription": Number(arg("--min-neuralwatt-sub", 0)),
   // The daily free pool may be drained completely — after it is empty the normal
   // subscription is used. Only the subscription is the pool to preserve, so the
   // default free-pool threshold is 0 (override with --min-neuralwatt-free).

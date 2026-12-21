@@ -24,7 +24,7 @@ Exit codes: `0` ok / `1` below threshold or probe error (fail closed) / normal e
 | Provider | Pools shown | Source |
 |---|---|---|
 | `codex` | **5h window**, **weekly window** (remaining %, reset) | `pi auth print-bearer-token --provider openai-codex` → `GET https://chatgpt.com/backend-api/wham/usage` |
-| `neuralwatt` | **subscription** energy kWh pool (the one to preserve), **daily free pool** (informational; drained before the subscription is used) | `NEURALWATT_API_KEY` or `auth.json` → `GET https://api.neuralwatt.com/v1/quota` |
+| `neuralwatt` | **subscription** energy kWh pool (currently expendable until 2026-12-26), **daily free pool** (informational; drained before the subscription is used) | `NEURALWATT_API_KEY` or `auth.json` → `GET https://api.neuralwatt.com/v1/quota` |
 
 Credentials stay in process memory and go into request headers only. The output contains percentages, kWh, reset times and plan names — never tokens, keys, emails, or account ids. Do not add debug output that changes this.
 
@@ -34,10 +34,10 @@ Credentials stay in process memory and go into request headers only. The output 
 |---|---:|
 | `codex-5h` | 20 % |
 | `codex-weekly` | 15 % |
-| `neuralwatt-subscription` | 10 % |
+| `neuralwatt-subscription` | 0 % (expendable until 2026-12-26; override with `--min-neuralwatt-sub`) |
 | `neuralwatt-daily-free` | 0 % (displayed only) |
 
-The **daily free pool may be consumed completely**: once it is empty, Neuralwatt draws from the normal subscription. That subscription is the pool to preserve; the free pool is informational and does not gate by default (override with `--min-neuralwatt-free`).
+The **daily free pool may be consumed completely**: once it is empty, Neuralwatt draws from the normal subscription. Both pools are informational by default right now (owner: use the subscription up before the 26th); override with `--min-neuralwatt-sub` / `--min-neuralwatt-free` if you want a gate again.
 
 Override with `--min-codex-5h`, `--min-codex-weekly`, `--min-neuralwatt-sub`, `--min-neuralwatt-free` (all in percent remaining). A missing provider credential or HTTP error counts as below threshold in `--gate` (fail closed).
 
@@ -49,7 +49,7 @@ Before **every** subagent dispatch whose route is a metered provider:
 2. `exit 0` → dispatch.
 3. `exit 1` → **do not dispatch on that route**. Report the remaining numbers and the next reset time to the user, and wait (or use an already-approved alternative route). Do not silently switch routes.
 
-This exists so background workers and reviewers do not consume the Codex 5h window the user needs for their own ChatGPT work. Keep more headroom before long worker runs than before a 1-minute review; raise the `--min-*` values for large dispatches.
+This exists so background workers and reviewers do not consume the Codex 5h window the user needs for their own ChatGPT work. While the Neuralwatt subscription's remaining period is expendable (owner's call), prefer `neuralwatt/*` routes for workers/reviewers over Codex — reserve Codex for interactive use. Keep more headroom before long worker runs than before a 1-minute review; raise the `--min-*` values for large dispatches.
 
 ## Adding a provider
 
