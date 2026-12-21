@@ -32,11 +32,16 @@ const ONLY = arg("--provider", "");
 
 // Default thresholds: keep headroom so interactive ChatGPT / API work is not
 // starved by background agents. Override with --min-<pool>-remaining below.
+const minKwh = {
+  "neuralwatt-subscription": Number(arg("--min-neuralwatt-sub-kwh", 0.1)),
+};
+
 const thresholds = {
   "codex-5h": Number(arg("--min-codex-5h", 20)),
   "codex-weekly": Number(arg("--min-codex-weekly", 15)),
   // The subscription period ends on the 26th and the remaining energy is
-  // expendable (Owner, 2026-12-21): no gate by default — it is still shown.
+  // expendable (Owner, 2026-12-21), but keep a small buffer (0.1 kWh default)
+  // so background work never leaves the pool completely empty.
   "neuralwatt-subscription": Number(arg("--min-neuralwatt-sub", 0)),
   // The daily free pool may be drained completely — after it is empty the normal
   // subscription is used. Only the subscription is the pool to preserve, so the
@@ -112,6 +117,7 @@ const neuralwatt = {
         label: `subscription ${s.plan || ""} energy`.trim(),
         usedPct: pct(s.kwh_used, s.kwh_included),
         remainingPct: pct(s.kwh_remaining, s.kwh_included),
+        kwhRemaining: typeof s.kwh_remaining === "number" ? s.kwh_remaining : null,
         detail: `${s.kwh_remaining ?? "?"}/${s.kwh_included ?? "?"} kWh`,
         resetAt: s.kwh_reset_date || null,
         status: s.status || null,
@@ -154,6 +160,14 @@ for (const name of selected) {
         pool.below = pool.remainingPct < min;
         if (pool.below) anyBelow = true;
       }
+      const minK = minKwh[pool.id];
+      if (minK !== undefined && pool.kwhRemaining !== null && pool.kwhRemaining !== undefined) {
+        pool.thresholdKwh = minK;
+        if (pool.kwhRemaining < minK) {
+          pool.below = true;
+          anyBelow = true;
+        }
+      }
     }
     results[name] = { label: p.label, ...r };
   } catch (err) {
@@ -180,7 +194,8 @@ if (JSON_OUT) {
     if (r.plan) console.log(`  plan: ${r.plan}`);
     for (const pool of r.pools) {
       const flags = [];
-      if (pool.threshold !== undefined) flags.push(`min ${pool.threshold}%`);
+      if (pool.threshold !== undefined && pool.threshold > 0) flags.push(`min ${pool.threshold}%`);
+      if (pool.thresholdKwh !== undefined && pool.thresholdKwh > 0) flags.push(`min ${pool.thresholdKwh} kWh`);
       if (pool.below) flags.push("BELOW THRESHOLD");
       if (pool.usedPct !== null && pool.usedPct !== undefined) {
         console.log(

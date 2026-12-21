@@ -34,10 +34,10 @@ Credentials stay in process memory and go into request headers only. The output 
 |---|---:|
 | `codex-5h` | 20 % |
 | `codex-weekly` | 15 % |
-| `neuralwatt-subscription` | 0 % (expendable until 2026-12-26; override with `--min-neuralwatt-sub`) |
+| `neuralwatt-subscription` | **0.1 kWh** buffer (`--min-neuralwatt-sub-kwh`); percent gate off by default (`--min-neuralwatt-sub`) |
 | `neuralwatt-daily-free` | 0 % (displayed only) |
 
-The **daily free pool may be consumed completely**: once it is empty, Neuralwatt draws from the normal subscription. Both pools are informational by default right now (owner: use the subscription up before the 26th); override with `--min-neuralwatt-sub` / `--min-neuralwatt-free` if you want a gate again.
+The **daily free pool may be consumed completely**: once it is empty, Neuralwatt draws from the normal subscription. Owner (2026-12-21): use the subscription up before the 26th, but keep a **0.1 kWh buffer** (`--min-neuralwatt-sub-kwh`) so background work never drains the pool completely empty. The percent gate is off by default; re-enable with `--min-neuralwatt-sub` / `--min-neuralwatt-free`.
 
 Override with `--min-codex-5h`, `--min-codex-weekly`, `--min-neuralwatt-sub`, `--min-neuralwatt-free` (all in percent remaining). A missing provider credential or HTTP error counts as below threshold in `--gate` (fail closed).
 
